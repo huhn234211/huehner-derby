@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hühner-Derby</title>
+    <style>
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --primary:#FF6B35; --primary-dark:#E55A2B; --secondary:#4ECDC4; --accent:#FFE66D;
+            --danger:#FF4757; --success:#2ED573; --bg-light:#FFF8F0; --bg-dark:#1a1a2e;
+            --card-light:#ffffff; --card-dark:#16213e; --text-light:#2d3436; --text-dark:#f5f6fa;
+            --border-radius:20px; --shadow:0 8px 32px rgba(0,0,0,0.15);
+            --shadow-hover:0 12px 40px rgba(0,0,0,0.2);
+            --transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        [data-theme="dark"] { --bg:var(--bg-dark); --card:var(--card-dark); --text:var(--text-dark); --track-bg:#0f3460; --grass:#1a472a; --sky:#0a0e27; }
+        [data-theme="light"] { --bg:var(--bg-light); --card:var(--card-light); --text:var(--text-light); --track-bg:#87CEEB; --grass:#4CAF50; --sky:#87CEEB; }
+        body { font-family:'Segoe UI','Nunito','Comic Sans MS',cursive,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; transition:var(--transition); }
+
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+        @keyframes wiggle { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(3deg)} }
+        @keyframes pulse-glow { 0%,100%{box-shadow:0 0 20px rgba(255,107,53,0.4)} 50%{box-shadow:0 0 40px rgba(255,107,53,0.8)} }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 10%,30%,50%,70%,90%{transform:translateX(-5px)} 20%,40%,60%,80%{transform:translateX(5px)} }
+        @keyframes cloud-drift { 0%{transform:translateX(-100%)} 100%{transform:translateX(calc(100vw + 100%))} }
+        @keyframes bird-fly { 0%{transform:translateX(-50px) translateY(0)} 25%{transform:translateX(25vw) translateY(-20px)} 50%{transform:translateX(50vw) translateY(10px)} 75%{transform:translateX(75vw) translateY(-15px)} 100%{transform:translateX(calc(100vw + 50px)) translateY(5px)} }
+        @keyframes butterfly { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(30px,-20px) rotate(10deg)} 50%{transform:translate(60px,0) rotate(-5deg)} 75%{transform:translate(30px,20px) rotate(5deg)} }
+        @keyframes windmill-spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+        @keyframes tree-sway { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(2deg)} }
+        @keyframes confetti-fall { 0%{transform:translateY(-100px) rotate(0deg); opacity:1} 100%{transform:translateY(100vh) rotate(720deg); opacity:0} }
+        @keyframes firework-burst { 0%{transform:scale(0); opacity:1} 50%{transform:scale(1.5); opacity:0.8} 100%{transform:scale(2); opacity:0} }
+        @keyframes achievement-pop { 0%{transform:scale(0) translateY(50px); opacity:0} 50%{transform:scale(1.1) translateY(-10px); opacity:1} 100%{transform:scale(1) translateY(0); opacity:1} }
+        @keyframes modal-in { 0%{transform:scale(0.8) translateY(30px); opacity:0} 100%{transform:scale(1) translateY(0); opacity:1} }
+        @keyframes slide-up { 0%{transform:translateY(20px); opacity:0} 100%{transform:translateY(0); opacity:1} }
+        @keyframes score-float { 0%{transform:translateY(0); opacity:1} 100%{transform:translateY(-60px); opacity:0} }
+        @keyframes load-fill { 0%{width:0%} 100%{width:100%} }
+        @keyframes run-bob { 0%,100%{transform:translateY(0) rotate(0deg)} 25%{transform:translateY(-6px) rotate(-2deg)} 50%{transform:translateY(-2px) rotate(0deg)} 75%{transform:translateY(-5px) rotate(2deg)} }
+        @keyframes leg-run { 0%{transform:rotate(-18deg) translateY(0)} 25%{transform:rotate(18deg) translateY(-2px)} 50%{transform:rotate(-18deg) translateY(0)} 75%{transform:rotate(18deg) translateY(-2px)} }
+        @keyframes wing-flap { 0%,100%{transform:rotate(0deg) scaleX(1)} 50%{transform:rotate(-20deg) scaleX(0.85)} }
+        @keyframes dust-puff { 0%{transform:scale(0.3) translateX(0); opacity:0.7} 100%{transform:scale(2) translateX(-15px); opacity:0} }
+        @keyframes feather-float { 0%{transform:translateY(0) rotate(0deg) scale(1); opacity:0.8} 100%{transform:translateY(-30px) rotate(120deg) scale(0.4); opacity:0} }
+        @keyframes shadow-pulse { 0%,100%{transform:scaleX(1); opacity:0.2} 50%{transform:scaleX(0.7); opacity:0.1} }
+        @keyframes pollen { 0%{transform:translateY(0) translateX(0); opacity:0} 10%{opacity:0.8} 90%{opacity:0.8} 100%{transform:translateY(-100px) translateX(50px); opacity:0} }
+        @keyframes sun-ray { 0%{transform:rotate(0deg); opacity:0.3} 100%{transform:rotate(360deg); opacity:0.3} }
+
+        .loading-screen { position:fixed; top:0; left:0; width:100%; height:100%; background:linear-gradient(135deg,#FFF8F0 0%,#FFE4C4 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:9999; transition:opacity 0.8s ease, visibility 0.8s ease; }
+        .loading-screen.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+        .loading-logo { font-size:5rem; animation:run-bob 0.6s ease infinite; margin-bottom:20px; }
+        .loading-title { font-size:2.5rem; font-weight:800; color:var(--primary); margin-bottom:10px; text-shadow:2px 2px 0px rgba(0,0,0,0.1); }
+        .loading-subtitle { font-size:1.1rem; color:#888; margin-bottom:30px; }
+        .loading-bar { width:200px; height:8px; background:#ddd; border-radius:10px; overflow:hidden; }
+        .loading-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--primary),var(--accent)); border-radius:10px; animation:load-fill 2s ease forwards; }
+
+        .game-header { text-align:center; padding:20px 15px 10px; position:relative; z-index:10; }
+        .game-title { font-size:clamp(2rem,5vw,3.5rem); font-weight:900; color:var(--primary); text-shadow:3px 3px 0px rgba(0,0,0,0.1), 0 0 30px rgba(255,107,53,0.3); letter-spacing:-1px; animation:float 3s ease-in-out infinite; }
+        .game-subtitle { font-size:clamp(0.85rem,2vw,1.1rem); color:var(--text); opacity:0.7; margin-top:5px; font-weight:500; }
+
+        .stats-bar { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; padding:10px 15px; max-width:900px; margin:0 auto; }
+        .stat-pill { background:var(--card); border-radius:50px; padding:8px 18px; display:flex; align-items:center; gap:8px; box-shadow:var(--shadow); font-size:0.9rem; font-weight:600; transition:var(--transition); animation:slide-up 0.5s ease forwards; opacity:0; }
+        .stat-pill:nth-child(1){animation-delay:0.1s} .stat-pill:nth-child(2){animation-delay:0.2s} .stat-pill:nth-child(3){animation-delay:0.3s} .stat-pill:nth-child(4){animation-delay:0.4s} .stat-pill:nth-child(5){animation-delay:0.5s}
+        .stat-pill:hover { transform:translateY(-2px); box-shadow:var(--shadow-hover); }
+        .stat-icon { font-size:1.2rem; }
+        .stat-value { color:var(--primary); font-weight:800; }
+
+        .controls-row { display:flex; justify-content:center; gap:10px; padding:10px 15px; flex-wrap:wrap; }
+        .btn { border:none; border-radius:50px; padding:10px 22px; font-size:0.9rem; font-weight:700; cursor:pointer; transition:var(--transition); display:flex; align-items:center; gap:6px; box-shadow:var(--shadow); font-family:inherit; }
+        .btn:hover { transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+        .btn:active { transform:translateY(0); }
+        .btn-primary { background:linear-gradient(135deg,var(--primary),var(--primary-dark)); color:white; }
+        .btn-secondary { background:var(--card); color:var(--text); }
+        .btn-danger { background:linear-gradient(135deg,var(--danger),#c0392b); color:white; }
+        .btn-success { background:linear-gradient(135deg,var(--success),#27ae60); color:white; }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; transform:none !important; }
+
+        .selection-section { padding:15px; max-width:1100px; margin:0 auto; }
+        .section-title { text-align:center; font-size:1.3rem; font-weight:700; margin-bottom:15px; color:var(--text); }
+        .chicken-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px; }
+        .chicken-card { background:var(--card); border-radius:var(--border-radius); padding:20px 15px; text-align:center; cursor:pointer; transition:var(--transition); box-shadow:var(--shadow); border:3px solid transparent; position:relative; overflow:hidden; }
+        .chicken-card::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:radial-gradient(circle,rgba(255,107,53,0.1) 0%,transparent 70%); opacity:0; transition:opacity 0.3s; }
+        .chicken-card:hover::before { opacity:1; }
+        .chicken-card:hover { transform:translateY(-5px) scale(1.02); box-shadow:var(--shadow-hover); }
+        .chicken-card.selected { border-color:var(--primary); animation:pulse-glow 2s ease-in-out infinite; }
+        .chicken-card.selected::after { content:'✓'; position:absolute; top:10px; right:10px; width:28px; height:28px; background:var(--success); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.9rem; animation:slide-up 0.3s ease; }
+        .chicken-avatar { font-size:4rem; margin-bottom:10px; display:block; animation:wiggle 2s ease-in-out infinite; animation-play-state:paused; }
+        .chicken-card:hover .chicken-avatar, .chicken-card.selected .chicken-avatar { animation-play-state:running; }
+        .chicken-name { font-size:1.2rem; font-weight:800; color:var(--primary); margin-bottom:5px; }
+        .chicken-odds { margin-top:8px; font-size:0.75rem; font-weight:700; color:var(--secondary); }
+
+        .race-section { padding:15px; max-width:1100px; margin:0 auto; position:relative; }
+        .track-container { background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 40%,var(--grass) 40%,var(--grass) 100%); border-radius:var(--border-radius); overflow:hidden; position:relative; min-height:320px; box-shadow:var(--shadow); }
+        .sky-layer { position:absolute; top:0; left:0; width:100%; height:40%; overflow:hidden; pointer-events:none; }
+        .cloud { position:absolute; background:white; border-radius:50px; opacity:0.8; }
+        .cloud::before, .cloud::after { content:''; position:absolute; background:white; border-radius:50%; }
+        .cloud-1 { width:80px; height:30px; top:15%; animation:cloud-drift 25s linear infinite; }
+        .cloud-1::before { width:40px; height:40px; top:-20px; left:10px; }
+        .cloud-1::after { width:50px; height:35px; top:-15px; right:10px; }
+        .cloud-2 { width:60px; height:25px; top:35%; animation:cloud-drift 30s linear infinite; animation-delay:-10s; }
+        .cloud-2::before { width:30px; height:30px; top:-15px; left:8px; }
+        .cloud-2::after { width:40px; height:28px; top:-12px; right:8px; }
+        .cloud-3 { width:100px; height:35px; top:8%; animation:cloud-drift 35s linear infinite; animation-delay:-5s; }
+        .cloud-3::before { width:50px; height:50px; top:-25px; left:15px; }
+        .cloud-3::after { width:60px; height:40px; top:-20px; right:15px; }
+        .sun { position:absolute; top:10px; right:20px; width:50px; height:50px; background:radial-gradient(circle,#FFD700 0%,#FFA500 100%); border-radius:50%; box-shadow:0 0 40px rgba(255,215,0,0.5); }
+        .sun-ray-container { position:absolute; top:-15px; right:5px; width:80px; height:80px; animation:sun-ray 20s linear infinite; }
+        .sun-ray { position:absolute; top:50%; left:50%; width:2px; height:40px; background:linear-gradient(to bottom,rgba(255,215,0,0.6),transparent); transform-origin:center top; }
+        .bird { position:absolute; font-size:1rem; animation:bird-fly 15s linear infinite; opacity:0.7; }
+        .butterfly { position:absolute; font-size:1.2rem; animation:butterfly 8s ease-in-out infinite; opacity:0.8; }
+        .mountain { position:absolute; bottom:60%; width:0; height:0; border-left:60px solid transparent; border-right:60px solid transparent; border-bottom:80px solid #8B7355; opacity:0.6; }
+        .mountain::after { content:''; position:absolute; top:20px; left:-20px; width:0; height:0; border-left:20px solid transparent; border-right:20px solid transparent; border-bottom:30px solid white; }
+        .mountain-1 { left:10% } .mountain-2 { left:30%; border-bottom-color:#A0522D; transform:scale(0.8) } .mountain-3 { left:60% } .mountain-4 { left:80%; border-bottom-color:#A0522D; transform:scale(0.7) }
+        .tree { position:absolute; bottom:58%; transform-origin:bottom center; animation:tree-sway 4s ease-in-out infinite; }
+        .tree-trunk { width:8px; height:30px; background:#8B4513; margin:0 auto; }
+        .tree-leaves { width:40px; height:40px; background:radial-gradient(circle,#228B22 0%,#006400 100%); border-radius:50%; margin:0 auto -10px; }
+        .tree-1 { left:5%; animation-delay:0s } .tree-2 { left:25%; animation-delay:1s } .tree-3 { left:50%; animation-delay:2s } .tree-4 { left:75%; animation-delay:0.5s } .tree-5 { left:90%; animation-delay:1.5s }
+        .windmill { position:absolute; bottom:58%; left:40%; width:40px; height:60px; }
+        .windmill-base { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:20px; height:40px; background:linear-gradient(to bottom,#DEB887,#8B7355); clip-path:polygon(20% 100%,0 0,100% 0,80% 100%); }
+        .windmill-blades { position:absolute; top:0; left:50%; transform:translateX(-50%); width:60px; height:60px; animation:windmill-spin 4s linear infinite; }
+        .windmill-blade { position:absolute; top:50%; left:50%; width:4px; height:28px; background:#8B4513; transform-origin:center top; border-radius:2px; }
+        .windmill-blade:nth-child(1){transform:translate(-50%,0) rotate(0deg)} .windmill-blade:nth-child(2){transform:translate(-50%,0) rotate(90deg)} .windmill-blade:nth-child(3){transform:translate(-50%,0) rotate(180deg)} .windmill-blade:nth-child(4){transform:translate(-50%,0) rotate(270deg)}
+        .barn { position:absolute; bottom:58%; right:8%; width:50px; height:40px; }
+        .barn-body { width:100%; height:30px; background:linear-gradient(to bottom,#DC143C,#B22222); border-radius:2px; }
+        .barn-roof { width:0; height:0; border-left:28px solid transparent; border-right:28px solid transparent; border-bottom:15px solid #8B0000; margin:0 auto -5px; }
+        .barn-door { width:16px; height:20px; background:#8B4513; margin:5px auto 0; border-radius:8px 8px 0 0; }
+        .fence { position:absolute; bottom:58%; left:0; width:100%; height:20px; display:flex; justify-content:space-around; align-items:flex-end; }
+        .fence-post { width:4px; height:18px; background:#8B4513; border-radius:2px; }
+        .fence-rail { position:absolute; width:100%; height:3px; background:#A0522D; }
+        .fence-rail.top { bottom:12px } .fence-rail.bottom { bottom:4px }
+        .spectators { position:absolute; bottom:58%; left:0; width:100%; height:25px; display:flex; justify-content:center; gap:3px; align-items:flex-end; padding:0 20px; }
+        .spectator { font-size:0.9rem; animation:run-bob 0.6s ease-in-out infinite; animation-delay:var(--delay); }
+        .track-lanes { position:absolute; bottom:0; left:0; width:100%; height:60%; }
+        .lane { height:25%; border-bottom:2px dashed rgba(255,255,255,0.3); position:relative; display:flex; align-items:center; }
+        .lane:last-child { border-bottom:none; }
+        .lane-label { position:absolute; left:5px; font-size:0.7rem; font-weight:700; color:rgba(255,255,255,0.6); width:20px; text-align:center; }
+        .finish-line { position:absolute; right:50px; top:0; bottom:0; width:8px; background:repeating-linear-gradient(0deg,#fff 0px,#fff 8px,#000 8px,#000 16px); opacity:0.7; }
+        .finish-flag { position:absolute; right:45px; top:-5px; font-size:1.5rem; animation:wiggle 1s ease-in-out infinite; }
+
+        .track-chicken { position:absolute; left:30px; font-size:2.2rem; z-index:5; display:flex; align-items:center; }
+        .track-chicken.running { animation:run-bob 0.35s ease-in-out infinite; }
+        .track-chicken.running .chicken-legs { animation:leg-run 0.2s ease-in-out infinite; }
+        .track-chicken.running .chicken-wings { animation:wing-flap 0.25s ease-in-out infinite; }
+        .track-chicken.finished { animation:run-bob 0.6s ease-in-out infinite; }
+        .chicken-body-wrap { display:inline-block; position:relative; }
+        .chicken-wings { display:inline-block; position:absolute; right:-0.15em; top:-0.1em; font-size:0.6em; transform-origin:left center; }
+        .chicken-legs { display:inline-block; position:absolute; bottom:-0.25em; left:0.2em; font-size:0.5em; transform-origin:top center; }
+        .chicken-shadow { position:absolute; bottom:-0.35em; left:0.1em; width:1.3em; height:0.25em; background:rgba(0,0,0,0.15); border-radius:50%; animation:shadow-pulse 0.35s ease-in-out infinite; }
+
+        .dust-particle { position:absolute; width:8px; height:8px; background:#D2B48C; border-radius:50%; animation:dust-puff 0.6s ease-out forwards; pointer-events:none; z-index:4; }
+        .feather-particle { position:absolute; font-size:0.7rem; animation:feather-float 1.2s ease-out forwards; pointer-events:none; z-index:4; }
+        .pollen { position:absolute; width:3px; height:3px; background:#FFD700; border-radius:50%; animation:pollen 4s ease-in-out infinite; pointer-events:none; }
+
+        .race-controls { text-align:center; padding:20px; }
+        .start-race-btn { font-size:1.3rem; padding:15px 50px; border-radius:50px; animation:pulse-glow 2s ease-in-out infinite; }
+        .start-race-btn:disabled { animation:none; opacity:0.5; }
+        .commentary { text-align:center; padding:10px 15px; font-size:1rem; font-weight:600; font-style:italic; color:var(--primary); min-height:40px; display:flex; align-items:center; justify-content:center; animation:slide-up 0.3s ease; }
+
+        .modal-overlay { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:1000; opacity:0; visibility:hidden; transition:all 0.3s ease; padding:20px; }
+        .modal-overlay.active { opacity:1; visibility:visible; }
+        .modal-content { background:var(--card); border-radius:var(--border-radius); padding:30px; max-width:500px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3); transform:scale(0.8) translateY(30px); transition:transform 0.3s ease; }
+        .modal-overlay.active .modal-content { transform:scale(1) translateY(0); animation:modal-in 0.4s ease; }
+        .modal-header { text-align:center; margin-bottom:20px; }
+        .modal-title { font-size:1.8rem; font-weight:800; color:var(--primary); }
+        .modal-close { position:absolute; top:15px; right:15px; background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text); opacity:0.5; transition:opacity 0.2s; }
+        .modal-close:hover { opacity:1; }
+
+        .results-podium { display:flex; justify-content:center; align-items:flex-end; gap:10px; margin:20px 0; height:120px; }
+        .podium-place { text-align:center; border-radius:10px 10px 0 0; padding:10px; min-width:80px; animation:slide-up 0.5s ease forwards; opacity:0; }
+        .podium-place:nth-child(1){animation-delay:0.3s} .podium-place:nth-child(2){animation-delay:0.1s} .podium-place:nth-child(3){animation-delay:0.5s} .podium-place:nth-child(4){animation-delay:0.7s}
+        .podium-1st { background:linear-gradient(to bottom,#FFD700,#FFA500); height:100px; order:2; }
+        .podium-2nd { background:linear-gradient(to bottom,#C0C0C0,#A0A0A0); height:70px; order:1; }
+        .podium-3rd { background:linear-gradient(to bottom,#CD7F32,#B87333); height:50px; order:3; }
+        .podium-4th { background:linear-gradient(to bottom,#8B4513,#654321); height:30px; order:4; opacity:0.7; }
+        .podium-emoji { font-size:1.5rem; }
+        .podium-name { font-size:0.75rem; font-weight:700; color:white; margin-top:5px; }
+        .result-details { text-align:center; margin:20px 0; }
+        .result-egg-change { font-size:2rem; font-weight:800; margin:10px 0; }
+        .result-egg-change.positive { color:var(--success) } .result-egg-change.neutral { color:var(--accent) } .result-egg-change.negative { color:var(--danger) }
+        .result-commentary { font-style:italic; color:var(--text); opacity:0.8; margin:10px 0; }
+        .stats-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:15px 0; }
+        .stats-item { background:var(--bg); border-radius:12px; padding:12px; text-align:center; }
+        .stats-item-label { font-size:0.75rem; color:var(--text); opacity:0.6; margin-bottom:4px; }
+        .stats-item-value { font-size:1.3rem; font-weight:800; color:var(--primary); }
+        .achievements-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin:15px 0; }
+        .achievement-card { background:var(--bg); border-radius:12px; padding:15px 10px; text-align:center; transition:var(--transition); border:2px solid transparent; }
+        .achievement-card.unlocked { border-color:var(--accent); background:linear-gradient(135deg,var(--bg),rgba(255,230,109,0.1)); }
+        .achievement-card.locked { opacity:0.4; }
+        .achievement-icon { font-size:2rem; margin-bottom:5px; }
+        .achievement-name { font-size:0.75rem; font-weight:700; }
+        .achievement-desc { font-size:0.65rem; opacity:0.6; margin-top:2px; }
+        .settings-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.05); }
+        .settings-item:last-child { border-bottom:none; }
+        .toggle-switch { position:relative; width:50px; height:26px; background:#ccc; border-radius:13px; cursor:pointer; transition:background 0.3s; }
+        .toggle-switch.active { background:var(--success); }
+        .toggle-switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:white; border-radius:50%; transition:transform 0.3s; box-shadow:0 2px 4px rgba(0,0,0,0.2); }
+        .toggle-switch.active::after { transform:translateX(24px); }
+        .confetti-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:2000; overflow:hidden; }
+        .confetti-piece { position:absolute; width:10px; height:10px; animation:confetti-fall 3s ease-out forwards; }
+        .firework-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:2001; }
+        .firework { position:absolute; width:100px; height:100px; animation:firework-burst 1s ease-out forwards; }
+        .firework-particle { position:absolute; width:6px; height:6px; border-radius:50%; top:50%; left:50%; }
+        .floating-score { position:fixed; font-size:2rem; font-weight:800; pointer-events:none; z-index:2002; animation:score-float 1.5s ease-out forwards; }
+        .floating-score.positive { color:var(--success) } .floating-score.negative { color:var(--danger) }
+        .achievement-popup { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#FFD700,#FFA500); color:#333; padding:15px 30px; border-radius:50px; font-weight:700; font-size:1rem; box-shadow:0 10px 30px rgba(255,215,0,0.4); z-index:3000; animation:achievement-pop 0.5s ease forwards; display:flex; align-items:center; gap:10px; }
+        .screen-shake { animation:shake 0.5s ease; }
+        .hidden { display:none !important; }
+
+        @media (max-width:600px) {
+            .chicken-grid { grid-template-columns:repeat(2,1fr); gap:10px; }
+            .chicken-card { padding:15px 10px; }
+            .chicken-avatar { font-size:3rem; }
+            .stats-bar { gap:6px; }
+            .stat-pill { padding:6px 12px; font-size:0.8rem; }
+            .track-container { min-height:260px; }
+            .results-podium { height:100px; }
+            .podium-place { min-width:60px; padding:8px; }
+            .modal-content { padding:20px; }
+        }
+        @media (max-width:400px) { .chicken-grid { grid-template-columns:1fr; } }
+        .btn:focus, .chicken-card:focus, .toggle-switch:focus { outline:3px solid var(--primary); outline-offset:2px; }
+        @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; } }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">🐔</div>
+        <div class="loading-title">Hühner-Derby</div>
+        <div class="loading-subtitle">Der Stall wird vorbereitet...</div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+    </div>
+    <header class="game-header">
+        <h1 class="game-title">🐔 Hühner-Derby</h1>
+        <p class="game-subtitle">Wähle deinen Champion und baue die längste Eier-Serie!</p>
+    </header>
+    <div class="stats-bar" id="statsBar">
+        <div class="stat-pill"><span class="stat-icon">🥚</span><span>Aktuell: <span class="stat-value" id="currentEggs">0</span></span></div>
+        <div class="stat-pill"><span class="stat-icon">🏆</span><span>Rekord: <span class="stat-value" id="highScore">0</span></span></div>
+        <div class="stat-pill"><span class="stat-icon">🎯</span><span>Runde: <span class="stat-value" id="currentRound">0</span></span></div>
+        <div class="stat-pill"><span class="stat-icon">📊</span><span>Rennen: <span class="stat-value" id="totalRaces">0</span></span></div>
+        <div class="stat-pill"><span class="stat-icon">📈</span><span>Siegrate: <span class="stat-value" id="winRate">0%</span></span></div>
+    </div>
+    <div class="controls-row">
+        <button class="btn btn-secondary" onclick="showStatsModal()">📊 Statistik</button>
+        <button class="btn btn-secondary" onclick="showAchievementsModal()">🏅 Erfolge</button>
+        <button class="btn btn-secondary" onclick="showSettingsModal()">⚙️ Einstellungen</button>
+        <button class="btn btn-danger" onclick="resetProgress()">🗑️ Zurücksetzen</button>
+    </div>
+    <section class="selection-section">
+        <h2 class="section-title">Wähle deinen Champion</h2>
+        <div class="chicken-grid" id="chickenGrid"></div>
+    </section>
+    <div class="commentary" id="commentary">Wähle ein Huhn und starte das Rennen!</div>
+    <section class="race-section">
+        <div class="track-container" id="trackContainer">
+            <div class="sky-layer">
+                <div class="sun"></div>
+                <div class="sun-ray-container">
+                    <div class="sun-ray" style="transform:rotate(0deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(45deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(90deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(135deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(180deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(225deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(270deg)"></div>
+                    <div class="sun-ray" style="transform:rotate(315deg)"></div>
+                </div>
+                <div class="cloud cloud-1"></div>
+                <div class="cloud cloud-2"></div>
+                <div class="cloud cloud-3"></div>
+                <div class="bird" style="top:20%;animation-delay:0s">🕊️</div>
+                <div class="bird" style="top:30%;animation-delay:-7s;font-size:0.8rem">🐦</div>
+                <div class="butterfly" style="top:50%;left:20%;animation-delay:0s">🦋</div>
+                <div class="butterfly" style="top:60%;left:60%;animation-delay:-4s">🦋</div>
+            </div>
+            <div class="mountain mountain-1"></div>
+            <div class="mountain mountain-2"></div>
+            <div class="mountain mountain-3"></div>
+            <div class="mountain mountain-4"></div>
+            <div class="tree tree-1"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="tree tree-2"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="tree tree-3"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="tree tree-4"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="tree tree-5"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+            <div class="windmill">
+                <div class="windmill-blades"><div class="windmill-blade"></div><div class="windmill-blade"></div><div class="windmill-blade"></div><div class="windmill-blade"></div></div>
+                <div class="windmill-base"></div>
+            </div>
+            <div class="barn"><div class="barn-roof"></div><div class="barn-body"><div class="barn-door"></div></div></div>
+            <div class="fence">
+                <div class="fence-rail top"></div><div class="fence-rail bottom"></div>
+                <div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div>
+            </div>
+            <div class="spectators" id="spectators">
+                <span class="spectator" style="--delay:0s">👨‍🌾</span><span class="spectator" style="--delay:0.2s">👩‍🌾</span><span class="spectator" style="--delay:0.4s">🧑‍🌾</span><span class="spectator" style="--delay:0.1s">👴</span><span class="spectator" style="--delay:0.3s">👵</span><span class="spectator" style="--delay:0.5s">🧒</span><span class="spectator" style="--delay:0.2s">👧</span><span class="spectator" style="--delay:0.4s">🐕</span><span class="spectator" style="--delay:0.1s">🐈</span><span class="spectator" style="--delay:0.3s">🦆</span><span class="spectator" style="--delay:0.5s">🐷</span><span class="spectator" style="--delay:0.2s">🐴</span>
+            </div>
+            <div class="track-lanes" id="trackLanes">
+                <div class="lane" data-lane="0"><span class="lane-label">1</span></div>
+                <div class="lane" data-lane="1"><span class="lane-label">2</span></div>
+                <div class="lane" data-lane="2"><span class="lane-label">3</span></div>
+                <div class="lane" data-lane="3"><span class="lane-label">4</span></div>
+                <div class="finish-line"></div>
+                <div class="finish-flag">🏁</div>
+            </div>
+        </div>
+    </section>
+    <div class="race-controls">
+        <button class="btn btn-primary start-race-btn" id="startRaceBtn" onclick="startRace()" disabled>🏁 Rennen starten!</button>
+        <button class="btn btn-success hidden" id="playAgainBtn" onclick="resetRace()">🔄 Nochmal spielen</button>
+    </div>
+    <div class="modal-overlay" id="resultsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('resultsModal')">×</button>
+            <div class="modal-header"><div class="modal-title" id="resultsTitle">🏁 Rennergebnis</div></div>
+            <div class="results-podium" id="resultsPodium"></div>
+            <div class="result-details">
+                <div>Deine Wahl: <strong id="yourPick">-</strong></div>
+                <div>Platzierung: <strong id="yourPosition">-</strong></div>
+                <div class="result-egg-change" id="eggChange">+0 🥚</div>
+                <div class="result-commentary" id="resultCommentary"></div>
+                <div>Aktuelle Eier: <strong id="modalCurrentEggs">0</strong></div>
+                <div>Rekord: <strong id="modalHighScore">0</strong></div>
+            </div>
+            <div style="text-align:center;margin-top:20px"><button class="btn btn-success" onclick="closeModal('resultsModal');resetRace()">🔄 Nochmal spielen</button></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="statsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('statsModal')">×</button>
+            <div class="modal-header"><div class="modal-title">📊 Statistik</div></div>
+            <div class="stats-grid" id="statsGrid"></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="achievementsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('achievementsModal')">×</button>
+            <div class="modal-header"><div class="modal-title">🏅 Erfolge</div></div>
+            <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('settingsModal')">×</button>
+            <div class="modal-header"><div class="modal-title">⚙️ Einstellungen</div></div>
+            <div class="settings-item"><span>🔊 Sound-Effekte</span><div class="toggle-switch" id="soundToggle" onclick="toggleSound()"></div></div>
+            <div class="settings-item"><span>🌙 Dunkelmodus</span><div class="toggle-switch" id="themeToggle" onclick="toggleTheme()"></div></div>
+            <div style="text-align:center;margin-top:20px"><button class="btn btn-danger" onclick="closeModal('settingsModal');resetProgress()">🗑️ Alles zurücksetzen</button></div>
+        </div>
+    </div>
+    <div class="confetti-container" id="confettiContainer"></div>
+    <div class="firework-container" id="fireworkContainer"></div>
+
+<script>
+const CHICKENS = [
+    { id:'liesbeth', name:'Liesbeth', emoji:'🐔', color:'#FF6B35' },
+    { id:'hannelore', name:'Hannelore', emoji:'🐓', color:'#4ECDC4' },
+    { id:'trude', name:'Trude', emoji:'🐤', color:'#FFE66D' },
+    { id:'bertha', name:'Bertha', emoji:'🐥', color:'#FF4757' }
+];
+
+const COMMENTARIES = {
+    pre: ["Die Hühner wärmen sich auf!","Die Zuschauer sind gespannt!","Wer holt sich das goldene Ei?","Die Spannung steigt!","Setzt eure Wetten, Leute!"],
+    during: ["{name} schaltet einen Gang höher!","{name} zieht davon!","{name} gibt nicht auf!","{name} ist in Fahrt!","{name} wagt einen riskanten Vorstoß!","{name} stolpert, aber fängt sich!","{name} holt auf!","{name} stolpert über eine Feder!","{name} ist zum Rennen geboren!","{name} zeigt unglaubliches Tempo!","{name} hinterlässt eine Staubwolke!","{name} kämpft sich nach vorne!"],
+    post: {
+        1: ["{name} gackert sich zum Sieg!","{name} ist der Champion des Stalls!","{name} hat das Sieger-Ei gelegt!","{name} herrscht über den Stall!"],
+        2: ["{name} hat sein Bestes gegeben!","{name} war so knapp dran!","{name} kommt stärker zurück!"],
+        3: ["{name} hatte einen schlechten Tag...","{name} braucht mehr Training!","{name} hat sich von Mais ablenken lassen!"],
+        4: ["{name} ist gleich am Start gestolpert!","{name} hat einen Käfer gesehen!","{name} hat ein Nickerchen gemacht!","{name} hat vergessen, dass es ein Rennen ist!"]
+    }
+};
+
+const ACHIEVEMENTS = [
+    { id:'first_egg', name:'Erstes Ei', desc:'Gewinne dein erstes Rennen', icon:'🥚', threshold:1, type:'eggs' },
+    { id:'five_eggs', name:'Fünf Eier', desc:'Erreiche 5 Eier', icon:'🥚🥚', threshold:5, type:'eggs' },
+    { id:'ten_eggs', name:'Zehn Eier', desc:'Erreiche 10 Eier', icon:'🥚🥚🥚', threshold:10, type:'eggs' },
+    { id:'twenty_eggs', name:'Zwanzig Eier', desc:'Erreiche 20 Eier', icon:'🏆', threshold:20, type:'eggs' },
+    { id:'fifty_eggs', name:'Fünfzig Eier', desc:'Erreiche 50 Eier', icon:'👑', threshold:50, type:'eggs' },
+    { id:'hundred_eggs', name:'Hundert Eier', desc:'Erreiche 100 Eier', icon:'💎', threshold:100, type:'eggs' },
+    { id:'perfect_predictor', name:'Perfekter Tipper', desc:'Gewinne 10 Rennen', icon:'🔮', threshold:10, type:'wins' },
+    { id:'lucky_chicken', name:'Glückshuhn', desc:'Gewinne 50 Rennen', icon:'🍀', threshold:50, type:'wins' },
+    { id:'farm_legend', name:'Hof-Legende', desc:'Gewinne 100 Rennen', icon:'🌟', threshold:100, type:'wins' },
+    { id:'veteran', name:'Veteran', desc:'Starte 50 Rennen', icon:'🎖️', threshold:50, type:'races' },
+    { id:'marathon', name:'Marathon', desc:'Starte 200 Rennen', icon:'🏃', threshold:200, type:'races' },
+    { id:'comeback', name:'Comeback-König', desc:'Gewinne nach einem Reset', icon:'🔄', threshold:1, type:'comeback' }
+];
+
+let gameState = {
+    currentEggs:0, highScore:0, currentRound:0, totalRaces:0,
+    wins:0, secondPlaces:0, thirdPlaces:0, fourthPlaces:0,
+    currentStreak:0, highestStreak:0, selectedChicken:null,
+    raceOrder:[], soundEnabled:true, darkMode:false, achievements:[], hadReset:false
+};
+
+let isRacing = false;
+let raceAnimationId = null;
+
+// Each chicken: current pixel position, current speed (px/sec), target pixel position, random phase offset
+let chickenState = [
+    { pos: 0, speed: 0, targetPos: 0, phase: 0 },
+    { pos: 0, speed: 0, targetPos: 0, phase: 0 },
+    { pos: 0, speed: 0, targetPos: 0, phase: 0 },
+    { pos: 0, speed: 0, targetPos: 0, phase: 0 }
+];
+
+let raceStartTime = 0;
+let raceDuration = 5000;
+let trackWidthPixels = 0;
+
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getAudioContext() {
+    if (!audioCtx) audioCtx = new AudioContext();
+    return audioCtx;
+}
+
+function playSound(type) {
+    if (!gameState.soundEnabled) return;
+    try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        switch(type) {
+            case 'click':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.1);
+                break;
+            case 'cluck':
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(400, ctx.currentTime);
+                osc.frequency.setValueAtTime(500, ctx.currentTime + 0.05);
+                osc.frequency.setValueAtTime(350, ctx.currentTime + 0.1);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.15);
+                break;
+            case 'victory':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523, ctx.currentTime);
+                osc.frequency.setValueAtTime(659, ctx.currentTime + 0.15);
+                osc.frequency.setValueAtTime(784, ctx.currentTime + 0.3);
+                osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.45);
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.6);
+                break;
+            case 'failure':
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(400, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+                break;
+            case 'achievement':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523, ctx.currentTime);
+                osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
+                osc.frequency.setValueAtTime(1047, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.5);
+                break;
+            case 'running':
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(200, ctx.currentTime);
+                gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.05);
+                break;
+            case 'crowd':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300 + Math.random() * 200, ctx.currentTime);
+                gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.08);
+                break;
+            case 'firework':
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.3);
+                break;
+        }
+    } catch(e) {}
+}
+
+function playCrowdCheer() {
+    if (!gameState.soundEnabled) return;
+    for (let i = 0; i < 8; i++) {
+        setTimeout(() => playSound('crowd'), i * 80);
+    }
+}
+
+function playRunningSound() {
+    if (!gameState.soundEnabled || !isRacing) return;
+    playSound('running');
+    setTimeout(playRunningSound, 150 + Math.random() * 100);
+}
+
+function saveGame() {
+    try { localStorage.setItem('chickenDerby', JSON.stringify(gameState)); } catch(e) {}
+}
+
+function loadGame() {
+    try {
+        const saved = localStorage.getItem('chickenDerby');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            gameState = { ...gameState, ...parsed };
+            if (!gameState.achievements) gameState.achievements = [];
+        }
+    } catch(e) {}
+}
+
+function initializeGame() {
+    loadGame();
+    renderChickenCards();
+    updateStatsBar();
+    updateSettingsUI();
+    if (gameState.darkMode) {
+        document.body.setAttribute('data-theme', 'dark');
+    }
+    setTimeout(() => {
+        document.getElementById('loadingScreen').classList.add('hidden');
+    }, 2200);
+    spawnPollen();
+}
+
+function renderChickenCards() {
+    const grid = document.getElementById('chickenGrid');
+    grid.innerHTML = CHICKENS.map((chicken) => `
+        <div class="chicken-card ${gameState.selectedChicken === chicken.id ? 'selected' : ''}"
+             onclick="selectChicken('${chicken.id}')"
+             tabindex="0"
+             onkeydown="if(event.key==='Enter'||event.key===' ') selectChicken('${chicken.id}')"
+             role="button"
+             aria-label="${chicken.name} auswählen">
+            <span class="chicken-avatar">${chicken.emoji}</span>
+            <div class="chicken-name">${chicken.name}</div>
+            <div class="chicken-odds">25% Chance</div>
+        </div>
+    `).join('');
+}
+
+function selectChicken(id) {
+    if (isRacing) return;
+    playSound('click');
+    gameState.selectedChicken = id;
+    renderChickenCards();
+    document.getElementById('startRaceBtn').disabled = false;
+    const chicken = CHICKENS.find(c => c.id === id);
+    showCommentary(`${chicken.name} ist bereit!`);
+    playSound('cluck');
+}
+
+function showCommentary(text) {
+    const el = document.getElementById('commentary');
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.textContent = text;
+    el.style.animation = 'slide-up 0.3s ease';
+}
+
+function startRace() {
+    if (!gameState.selectedChicken || isRacing) return;
+    playSound('click');
+    isRacing = true;
+    gameState.currentRound++;
+    gameState.totalRaces++;
+
+    document.getElementById('startRaceBtn').classList.add('hidden');
+    document.getElementById('playAgainBtn').classList.add('hidden');
+
+    const preCommentary = COMMENTARIES.pre[Math.floor(Math.random() * COMMENTARIES.pre.length)];
+    showCommentary(preCommentary);
+
+    generateRaceOrder();
+    initializeTrackChickens();
+    playCrowdCheer();
+    playRunningSound();
+
+    setTimeout(() => {
+        animateRace();
+    }, 400);
+}
+
+function generateRaceOrder() {
+    gameState.raceOrder = [...CHICKENS];
+    for (let i = gameState.raceOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [gameState.raceOrder[i], gameState.raceOrder[j]] = [gameState.raceOrder[j], gameState.raceOrder[i]];
+    }
+}
+
+function initializeTrackChickens() {
+    const lanes = document.getElementById('trackLanes');
+    const existing = lanes.querySelectorAll('.track-chicken');
+    existing.forEach(el => el.remove());
+
+    trackWidthPixels = lanes.offsetWidth;
+    const availableWidth = trackWidthPixels - 80;
+
+    gameState.raceOrder.forEach((chicken, finishPosition) => {
+        const originalIndex = CHICKENS.findIndex(c => c.id === chicken.id);
+        const targetPercent = 0.88 - (finishPosition * 0.18);
+        chickenState[originalIndex].targetPos = targetPercent * availableWidth;
+        chickenState[originalIndex].pos = 0;
+        chickenState[originalIndex].speed = 0;
+        chickenState[originalIndex].phase = Math.random() * Math.PI * 2;
+    });
+
+    CHICKENS.forEach((chicken, index) => {
+        const el = document.createElement('div');
+        el.className = 'track-chicken running';
+        el.id = `track-chicken-${chicken.id}`;
+        el.innerHTML = `
+            <div class="chicken-body-wrap">
+                <span class="chicken-wings">🪶</span>
+                <span>${chicken.emoji}</span>
+                <span class="chicken-legs">🦵</span>
+                <div class="chicken-shadow"></div>
+            </div>
+        `;
+        el.style.left = '30px';
+        el.style.top = `${index * 25 + 5}%`;
+        lanes.appendChild(el);
+    });
+}
+
+function animateRace() {
+    raceStartTime = performance.now();
+    raceDuration = 4500 + Math.random() * 1500;
+
+    let lastCommentaryTime = 0;
+    let lastDustTime = 0;
+    let lastFeatherTime = 0;
+    let lastTime = raceStartTime;
+
+    function updateFrame() {
+        const now = performance.now();
+        const elapsed = now - raceStartTime;
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        const progress = Math.min(elapsed / raceDuration, 1);
+
+        CHICKENS.forEach((chicken, i) => {
+            const state = chickenState[i];
+            const target = state.targetPos;
+            const timeSec = elapsed / 1000;
+
+            // How far still to go
+            const remainingDistance = target - state.pos;
+            const remainingTime = Math.max(0.1, (raceDuration - elapsed) / 1000);
+
+            // Base speed needed to reach target on time
+            const baseSpeed = remainingDistance / remainingTime;
+
+            // Organic speed variation with multiple overlapping sine waves
+            // This creates natural-feeling acceleration and deceleration
+            const wave1 = Math.sin(timeSec * 2.5 + state.phase) * 0.35;
+            const wave2 = Math.sin(timeSec * 4.2 + state.phase * 1.7) * 0.2;
+            const wave3 = Math.sin(timeSec * 1.3 + state.phase * 0.5) * 0.12;
+            const noise = (Math.random() - 0.5) * 0.15;
+
+            // Speed multiplier: varies between about 0.65 and 1.35
+            const speedMultiplier = 0.7 + wave1 + wave2 + wave3 + noise;
+
+            // Desired speed with smoothing (momentum)
+            const desiredSpeed = baseSpeed * speedMultiplier;
+            state.speed += (desiredSpeed - state.speed) * 0.12;
+
+            // Minimum forward speed so they always move
+            const minSpeed = target / (raceDuration / 1000) * 0.35;
+            if (state.speed < minSpeed && state.pos < target) {
+                state.speed = minSpeed;
+            }
+
+            // Update position
+            state.pos += state.speed * dt;
+
+            // Clamp
+            if (state.pos > target) state.pos = target;
+            if (state.pos < 0) state.pos = 0;
+
+            // Update DOM
+            const el = document.getElementById(`track-chicken-${chicken.id}`);
+            if (el) {
+                el.style.left = (30 + state.pos) + 'px';
+
+                // Dust particles
+                if (now - lastDustTime > 100 + Math.random() * 80) {
+                    createDustParticle(el, state.pos);
+                    lastDustTime = now;
+                }
+
+                // Feather particles
+                if (now - lastFeatherTime > 500 + Math.random() * 400) {
+                    createFeatherParticle(el, state.pos);
+                    lastFeatherTime = now;
+                }
+            }
+        });
+
+        // Commentary
+        if (now - lastCommentaryTime > 2000 && progress < 0.85) {
+            const randomChicken = CHICKENS[Math.floor(Math.random() * CHICKENS.length)];
+            const commentary = COMMENTARIES.during[Math.floor(Math.random() * COMMENTARIES.during.length)];
+            showCommentary(commentary.replace('{name}', randomChicken.name));
+            lastCommentaryTime = now;
+        }
+
+        if (progress < 1) {
+            raceAnimationId = requestAnimationFrame(updateFrame);
+        } else {
+            finishRace();
+        }
+    }
+
+    raceAnimationId = requestAnimationFrame(updateFrame);
+}
+
+function createDustParticle(chickenEl, posX) {
+    const dust = document.createElement('div');
+    dust.className = 'dust-particle';
+    const trackRect = document.getElementById('trackContainer').getBoundingClientRect();
+    const chickenRect = chickenEl.getBoundingClientRect();
+    dust.style.left = (chickenRect.left - trackRect.left - 15) + 'px';
+    dust.style.top = (chickenRect.top - trackRect.top + 22) + 'px';
+    document.getElementById('trackContainer').appendChild(dust);
+    setTimeout(() => dust.remove(), 700);
+}
+
+function createFeatherParticle(chickenEl, posX) {
+    const feather = document.createElement('div');
+    feather.className = 'feather-particle';
+    feather.textContent = '🪶';
+    const trackRect = document.getElementById('trackContainer').getBoundingClientRect();
+    const chickenRect = chickenEl.getBoundingClientRect();
+    feather.style.left = (chickenRect.left - trackRect.left + 10) + 'px';
+    feather.style.top = (chickenRect.top - trackRect.top - 5) + 'px';
+    document.getElementById('trackContainer').appendChild(feather);
+    setTimeout(() => feather.remove(), 1200);
+}
+
+function finishRace() {
+    isRacing = false;
+    if (raceAnimationId) cancelAnimationFrame(raceAnimationId);
+
+    CHICKENS.forEach((chicken, i) => {
+        const state = chickenState[i];
+        const el = document.getElementById(`track-chicken-${chicken.id}`);
+        if (el) {
+            el.classList.remove('running');
+            el.classList.add('finished');
+            el.style.left = (30 + state.targetPos) + 'px';
+        }
+    });
+
+    setTimeout(() => {
+        showResults();
+    }, 800);
+}
+
+function showResults() {
+    const selectedChickenObj = CHICKENS.find(c => c.id === gameState.selectedChicken);
+    const position = gameState.raceOrder.findIndex(c => c.id === gameState.selectedChicken) + 1;
+    const prevEggs = gameState.currentEggs;
+    let eggChange = 0;
+    let isNewHighScore = false;
+
+    switch(position) {
+        case 1:
+            eggChange = 1;
+            gameState.currentEggs++;
+            gameState.wins++;
+            gameState.currentStreak++;
+            if (gameState.currentStreak > gameState.highestStreak) {
+                gameState.highestStreak = gameState.currentStreak;
+            }
+            if (gameState.hadReset) {
+                checkAchievement('comeback');
+                gameState.hadReset = false;
+            }
+            break;
+        case 2:
+            eggChange = 0;
+            gameState.secondPlaces++;
+            break;
+        case 3:
+            eggChange = -prevEggs;
+            gameState.currentEggs = 0;
+            gameState.thirdPlaces++;
+            gameState.currentStreak = 0;
+            gameState.hadReset = true;
+            break;
+        case 4:
+            eggChange = -prevEggs;
+            gameState.currentEggs = 0;
+            gameState.fourthPlaces++;
+            gameState.currentStreak = 0;
+            gameState.hadReset = true;
+            break;
+    }
+
+    if (gameState.currentEggs > gameState.highScore) {
+        isNewHighScore = true;
+        gameState.highScore = gameState.currentEggs;
+    }
+
+    saveGame();
+    updateStatsBar();
+    checkAllAchievements();
+
+    const modal = document.getElementById('resultsModal');
+    document.getElementById('resultsTitle').textContent = position === 1 ? '🎉 Sieg!' : (position === 2 ? '🥈 Knapp!' : '😢 Mist!');
+
+    const podium = document.getElementById('resultsPodium');
+    podium.innerHTML = '';
+    const placeClasses = ['podium-1st', 'podium-2nd', 'podium-3rd', 'podium-4th'];
+    const placeEmojis = ['🥇', '🥈', '🥉', '4️⃣'];
+
+    gameState.raceOrder.forEach((chicken, i) => {
+        const div = document.createElement('div');
+        div.className = `podium-place ${placeClasses[i]}`;
+        div.innerHTML = `<div class="podium-emoji">${placeEmojis[i]} ${chicken.emoji}</div><div class="podium-name">${chicken.name}</div>`;
+        podium.appendChild(div);
+    });
+
+    document.getElementById('yourPick').textContent = `${selectedChickenObj.emoji} ${selectedChickenObj.name}`;
+    document.getElementById('yourPosition').textContent = `${placeEmojis[position - 1]} ${position}. Platz`;
+
+    const eggChangeEl = document.getElementById('eggChange');
+    if (eggChange > 0) {
+        eggChangeEl.textContent = '+' + eggChange + ' 🥚';
+        eggChangeEl.className = 'result-egg-change positive';
+    } else if (eggChange < 0) {
+        eggChangeEl.textContent = eggChange + ' 🥚';
+        eggChangeEl.className = 'result-egg-change negative';
+    } else {
+        eggChangeEl.textContent = '0 🥚';
+        eggChangeEl.className = 'result-egg-change neutral';
+    }
+
+    const postCommentaries = COMMENTARIES.post[position];
+    const postCommentary = postCommentaries[Math.floor(Math.random() * postCommentaries.length)];
+    document.getElementById('resultCommentary').textContent = postCommentary.replace('{name}', selectedChickenObj.name);
+
+    document.getElementById('modalCurrentEggs').textContent = gameState.currentEggs;
+    document.getElementById('modalHighScore').textContent = gameState.highScore;
+
+    modal.classList.add('active');
+
+    if (position === 1) {
+        playSound('victory');
+        spawnConfetti();
+        showFloatingScore('+1 🥚', 'positive');
+        if (isNewHighScore) {
+            setTimeout(() => {
+                spawnFireworks();
+                playSound('firework');
+            }, 500);
+        }
+    } else if (position >= 3) {
+        playSound('failure');
+        document.body.classList.add('screen-shake');
+        showFloatingScore('💥 Reset!', 'negative');
+        setTimeout(() => document.body.classList.remove('screen-shake'), 500);
+    }
+
+    document.getElementById('playAgainBtn').classList.remove('hidden');
+}
+
+function resetRace() {
+    playSound('click');
+    isRacing = false;
+    if (raceAnimationId) cancelAnimationFrame(raceAnimationId);
+
+    const lanes = document.getElementById('trackLanes');
+    const chickens = lanes.querySelectorAll('.track-chicken');
+    chickens.forEach(el => el.remove());
+
+    document.getElementById('startRaceBtn').classList.remove('hidden');
+    document.getElementById('startRaceBtn').disabled = !gameState.selectedChicken;
+    document.getElementById('playAgainBtn').classList.add('hidden');
+
+    showCommentary('Wähle ein Huhn und starte das Rennen!');
+}
+
+function updateStatsBar() {
+    document.getElementById('currentEggs').textContent = gameState.currentEggs;
+    document.getElementById('highScore').textContent = gameState.highScore;
+    document.getElementById('currentRound').textContent = gameState.currentRound;
+    document.getElementById('totalRaces').textContent = gameState.totalRaces;
+    const winRate = gameState.totalRaces > 0 ? Math.round((gameState.wins / gameState.totalRaces) * 100) : 0;
+    document.getElementById('winRate').textContent = winRate + '%';
+}
+
+function showStatsModal() {
+    playSound('click');
+    const modal = document.getElementById('statsModal');
+    const grid = document.getElementById('statsGrid');
+    const avgPos = gameState.totalRaces > 0 ?
+        ((gameState.wins * 1 + gameState.secondPlaces * 2 + gameState.thirdPlaces * 3 + gameState.fourthPlaces * 4) / gameState.totalRaces).toFixed(2) : '0.00';
+    const winRate = gameState.totalRaces > 0 ? Math.round((gameState.wins / gameState.totalRaces) * 100) : 0;
+
+    grid.innerHTML = `
+        <div class="stats-item"><div class="stats-item-label">Rennen gesamt</div><div class="stats-item-value">${gameState.totalRaces}</div></div>
+        <div class="stats-item"><div class="stats-item-label">Siege</div><div class="stats-item-value">${gameState.wins}</div></div>
+        <div class="stats-item"><div class="stats-item-label">2. Plätze</div><div class="stats-item-value">${gameState.secondPlaces}</div></div>
+        <div class="stats-item"><div class="stats-item-label">3. Plätze</div><div class="stats-item-value">${gameState.thirdPlaces}</div></div>
+        <div class="stats-item"><div class="stats-item-label">4. Plätze</div><div class="stats-item-value">${gameState.fourthPlaces}</div></div>
+        <div class="stats-item"><div class="stats-item-label">Aktuelle Serie</div><div class="stats-item-value">${gameState.currentStreak}</div></div>
+        <div class="stats-item"><div class="stats-item-label">Beste Serie</div><div class="stats-item-value">${gameState.highestStreak}</div></div>
+        <div class="stats-item"><div class="stats-item-label">Siegrate</div><div class="stats-item-value">${winRate}%</div></div>
+        <div class="stats-item"><div class="stats-item-label">Ø Platzierung</div><div class="stats-item-value">${avgPos}</div></div>
+        <div class="stats-item"><div class="stats-item-label">Aktuelle Eier</div><div class="stats-item-value">${gameState.currentEggs}</div></div>
+    `;
+    modal.classList.add('active');
+}
+
+function checkAchievement(id) {
+    if (gameState.achievements.includes(id)) return false;
+    const ach = ACHIEVEMENTS.find(a => a.id === id);
+    if (!ach) return false;
+
+    let unlocked = false;
+    switch(ach.type) {
+        case 'eggs':
+            if (gameState.currentEggs >= ach.threshold) unlocked = true;
+            break;
+        case 'wins':
+            if (gameState.wins >= ach.threshold) unlocked = true;
+            break;
+        case 'races':
+            if (gameState.totalRaces >= ach.threshold) unlocked = true;
+            break;
+        case 'comeback':
+            unlocked = true;
+            break;
+    }
+
+    if (unlocked) {
+        gameState.achievements.push(id);
+        saveGame();
+        showAchievementPopup(ach);
+        playSound('achievement');
+        return true;
+    }
+    return false;
+}
+
+function checkAllAchievements() {
+    ACHIEVEMENTS.forEach(ach => checkAchievement(ach.id));
+}
+
+function showAchievementPopup(achievement) {
+    const popup = document.createElement('div');
+    popup.className = 'achievement-popup';
+    popup.innerHTML = `<span>${achievement.icon}</span><span>Erfolg freigeschaltet: ${achievement.name}!</span>`;
+    document.body.appendChild(popup);
+    setTimeout(() => popup.remove(), 3000);
+}
+
+function showAchievementsModal() {
+    playSound('click');
+    const modal = document.getElementById('achievementsModal');
+    const grid = document.getElementById('achievementsGrid');
+
+    grid.innerHTML = ACHIEVEMENTS.map(ach => {
+        const unlocked = gameState.achievements.includes(ach.id);
+        return `
+            <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
+                <div class="achievement-icon">${ach.icon}</div>
+                <div class="achievement-name">${ach.name}</div>
+                <div class="achievement-desc">${ach.desc}</div>
+            </div>
+        `;
+    }).join('');
+
+    modal.classList.add('active');
+}
+
+function showSettingsModal() {
+    playSound('click');
+    document.getElementById('settingsModal').classList.add('active');
+}
+
+function toggleSound() {
+    gameState.soundEnabled = !gameState.soundEnabled;
+    updateSettingsUI();
+    saveGame();
+    if (gameState.soundEnabled) playSound('click');
+}
+
+function toggleTheme() {
+    gameState.darkMode = !gameState.darkMode;
+    document.body.setAttribute('data-theme', gameState.darkMode ? 'dark' : 'light');
+    updateSettingsUI();
+    saveGame();
+    playSound('click');
+}
+
+function updateSettingsUI() {
+    const soundToggle = document.getElementById('soundToggle');
+    const themeToggle = document.getElementById('themeToggle');
+    if (soundToggle) soundToggle.classList.toggle('active', gameState.soundEnabled);
+    if (themeToggle) themeToggle.classList.toggle('active', gameState.darkMode);
+}
+
+function resetProgress() {
+    playSound('click');
+    if (!confirm('Bist du sicher, dass du alles zurücksetzen möchtest? Das kann nicht rückgängig gemacht werden!')) return;
+
+    gameState = {
+        currentEggs: 0, highScore: 0, currentRound: 0, totalRaces: 0,
+        wins: 0, secondPlaces: 0, thirdPlaces: 0, fourthPlaces: 0,
+        currentStreak: 0, highestStreak: 0, selectedChicken: null,
+        raceOrder: [], soundEnabled: gameState.soundEnabled,
+        darkMode: gameState.darkMode, achievements: [], hadReset: false
+    };
+
+    saveGame();
+    updateStatsBar();
+    renderChickenCards();
+    resetRace();
+    showCommentary('Alles wurde zurückgesetzt!');
+
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+}
+
+function closeModal(id) {
+    playSound('click');
+    document.getElementById(id).classList.remove('active');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+    });
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    }
+});
+
+function spawnConfetti() {
+    const container = document.getElementById('confettiContainer');
+    const colors = ['#FF6B35', '#4ECDC4', '#FFE66D', '#FF4757', '#2ED573', '#FF6B9D', '#C44569'];
+
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 2 + 's';
+        piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        piece.style.width = (5 + Math.random() * 8) + 'px';
+        piece.style.height = (5 + Math.random() * 8) + 'px';
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+    }
+}
+
+function spawnFireworks() {
+    const container = document.getElementById('fireworkContainer');
+    const colors = ['#FFD700', '#FF6B35', '#FF4757', '#4ECDC4', '#FFE66D', '#2ED573'];
+
+    for (let f = 0; f < 3; f++) {
+        setTimeout(() => {
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = (20 + Math.random() * 60) + '%';
+            firework.style.top = (10 + Math.random() * 40) + '%';
+
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework-particle';
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                const angle = (i / 12) * Math.PI * 2;
+                const distance = 30 + Math.random() * 20;
+                particle.style.transform = `translate(-50%, -50%) translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px)`;
+                firework.appendChild(particle);
+            }
+
+            container.appendChild(firework);
+            setTimeout(() => firework.remove(), 1000);
+            playSound('firework');
+        }, f * 300);
+    }
+}
+
+function showFloatingScore(text, type) {
+    const score = document.createElement('div');
+    score.className = `floating-score ${type}`;
+    score.textContent = text;
+    score.style.left = '50%';
+    score.style.top = '50%';
+    score.style.transform = 'translate(-50%, -50%)';
+    document.body.appendChild(score);
+    setTimeout(() => score.remove(), 1500);
+}
+
+function spawnPollen() {
+    const container = document.getElementById('trackContainer');
+    if (!container) return;
+
+    function createPollen() {
+        if (!document.getElementById('trackContainer')) return;
+        const pollen = document.createElement('div');
+        pollen.className = 'pollen';
+        pollen.style.left = Math.random() * 100 + '%';
+        pollen.style.top = Math.random() * 100 + '%';
+        pollen.style.animationDelay = Math.random() * 2 + 's';
+        pollen.style.animationDuration = (3 + Math.random() * 3) + 's';
+        container.appendChild(pollen);
+        setTimeout(() => pollen.remove(), 6000);
+    }
+
+    setInterval(createPollen, 800);
+}
+
+document.addEventListener('DOMContentLoaded', initializeGame);
+</script>
+</body>
+</html>
